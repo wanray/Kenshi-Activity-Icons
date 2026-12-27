@@ -1,0 +1,42 @@
+# PowerShell 7 on Windows. The client supplies the runtime and Harmony references.
+param(
+    [Parameter(Mandatory)][string]$Client,
+    [string]$OutputDirectory = (Join-Path $PSScriptRoot 'dist/mods/ActivityIcons')
+)
+$ErrorActionPreference = 'Stop'
+$Client = (Resolve-Path -LiteralPath $Client).Path
+$sdk = dotnet --list-sdks | Where-Object { $_ -match '^(\d+)\.' -and [int]$Matches[1] -ge 8 } | Select-Object -Last 1
+if ($sdk -notmatch '^(\S+) \[(.+)\]$') { throw 'Install the .NET 8 SDK or newer.' }
+$compiler = Join-Path $Matches[2] $Matches[1] 'Roslyn/bincore/csc.dll'
+$names = @(
+    'System.Private.CoreLib','System.Runtime','System.Collections','System.Linq','System.Collections.Immutable',
+    'System.IO','System.Diagnostics.TraceSource','System.Numerics.Vectors','System.Reflection.Emit.ILGeneration',
+    'System.Reflection.Emit.Lightweight','System.Reflection.Primitives','System.Reflection.Emit','System.Threading',
+    'System.Text.Json','System.Collections.Concurrent','System.Console','System.Memory','System.Runtime.Extensions',
+    'Meitou.Core','Meitou.Data','Meitou.Simulation','MeitouClient','0Harmony','netstandard'
+)
+$refs = foreach ($name in $names) {
+    $file = Join-Path $Client "$name.dll"
+    if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Missing reference $file" }
+    "/reference:$file"
+}
+$sources = Join-Path $PSScriptRoot 'Entry.cs'
+$out = [IO.Path]::GetFullPath($OutputDirectory)
+[void][IO.Directory]::CreateDirectory($out)
+& dotnet $compiler /noconfig /nologo /nostdlib+ /target:library /langversion:preview /optimize+ /deterministic+ /utf8output "/out:$out/ActivityIcons.dll" @refs $sources
+if ($LASTEXITCODE) { throw 'Compilation failed.' }
+$stream = [IO.BinaryWriter]::new([IO.File]::Create("$out/ActivityIcons.mod"))
+try {
+    $stream.Write([int]16)
+    $stream.Write([int]1)
+    foreach ($value in @('Activity Icons','Squad portrait activity icons for Kenshi (Meitou)','gamedata.base,Newwworld.mod,Dialogue.mod,rebirth.mod','')) {
+        $bytes = [Text.Encoding]::UTF8.GetBytes($value)
+        $stream.Write([int]$bytes.Length)
+        $stream.Write($bytes)
+    }
+    $stream.Write([int]0)
+    $stream.Write([int]0)
+} finally { $stream.Dispose() }
+Copy-Item -LiteralPath "$PSScriptRoot/meitou.json" -Destination $out -Force
+& "$PSScriptRoot/Icons.ps1" -Path "$out/icons"
+Write-Output "Built $out"

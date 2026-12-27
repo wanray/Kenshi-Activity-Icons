@@ -6,7 +6,7 @@ See what each squad member is doing without switching characters. A small icon a
 
 ![The 21 activity icons, from idle to other actions](preview.png)
 
-[Download Activity Icons 1.1.0 for Windows x64](https://github.com/wanray/Activity-Icons/releases/download/v1.1.0/ActivityIcons-1.1.0-Windows-x64.zip) · [Инструкция на русском](#установка)
+[Download Activity Icons 1.1.0 for Windows x64](https://github.com/wanray/Kenshi-Activity-Icons/releases/download/v1.1.0/ActivityIcons-1.1.0-Windows-x64.zip) · [Инструкция на русском](#установка)
 
 ## Installation
 

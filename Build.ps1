@@ -1,7 +1,7 @@
 # PowerShell 7 on Windows. The client supplies the runtime and Harmony references.
 param(
     [Parameter(Mandatory)][string]$Client,
-    [string]$OutputDirectory = (Join-Path $PSScriptRoot 'dist/mods/ActivityIcons')
+    [string]$OutputDirectory = (Join-Path $PSScriptRoot 'dist/mods/ActivityIconsMeitou')
 )
 $ErrorActionPreference = 'Stop'
 $Client = (Resolve-Path -LiteralPath $Client).Path
@@ -23,13 +23,13 @@ $refs = foreach ($name in $names) {
 $sources = Join-Path $PSScriptRoot 'Entry.cs'
 $out = [IO.Path]::GetFullPath($OutputDirectory)
 [void][IO.Directory]::CreateDirectory($out)
-& dotnet $compiler /noconfig /nologo /nostdlib+ /target:library /langversion:preview /optimize+ /deterministic+ /utf8output "/out:$out/ActivityIcons.dll" @refs $sources
+& dotnet $compiler /noconfig /nologo /nostdlib+ /target:library /langversion:preview /optimize+ /deterministic+ /utf8output "/out:$out/ActivityIconsMeitou.dll" @refs $sources
 if ($LASTEXITCODE) { throw 'Compilation failed.' }
-$stream = [IO.BinaryWriter]::new([IO.File]::Create("$out/ActivityIcons.mod"))
+$stream = [IO.BinaryWriter]::new([IO.File]::Create("$out/ActivityIconsMeitou.mod"))
 try {
     $stream.Write([int]16)
     $stream.Write([int]1)
-    foreach ($value in @('Activity Icons','Squad portrait activity icons for Kenshi (Meitou)','gamedata.base,Newwworld.mod,Dialogue.mod,rebirth.mod','')) {
+    foreach ($value in @('Activity Icons Meitou','Squad portrait activity icons for Kenshi (Meitou)','gamedata.base,Newwworld.mod,Dialogue.mod,rebirth.mod','')) {
         $bytes = [Text.Encoding]::UTF8.GetBytes($value)
         $stream.Write([int]$bytes.Length)
         $stream.Write($bytes)

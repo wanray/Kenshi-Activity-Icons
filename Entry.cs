@@ -8,7 +8,7 @@ using Meitou.Simulation.Movement;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Production;
 
-namespace ActivityIcons;
+namespace ActivityIconsMeitou;
 
 public sealed class Entry : IMod
 {
@@ -22,7 +22,8 @@ public sealed class Entry : IMod
     {
         // Use the portrait frame alone (the name lives below it). Keep the
         // badge and its small hover target independent of this visual layer.
-        if (member.Body is { Unconscious: true, Dead: false })
+        if (member.Body?.Dead == true) return;
+        if (member.Body?.Unconscious == true)
             ui.Image("icons/unconscious.png", frame);
 
         // The native cross and unconscious indicator occupy the opposite corner.
@@ -42,7 +43,6 @@ public sealed class Entry : IMod
     {
         var task = c.Task;
         string activity = c.Activity?.Trim();
-        if (c.Body?.Dead == true) return new("icons/dead.png", "Мёртв");
         if (c.Body?.Unconscious == true) return new("icons/down.png", "Без сознания");
         if (c.Body?.PlayingDead == true) return new("icons/down.png", "Притворяется мёртвым");
         if (c.Asleep) return new("icons/sleep.png", "Спит");

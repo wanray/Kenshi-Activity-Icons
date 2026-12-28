@@ -1,7 +1,7 @@
 using namespace System.Windows
 using namespace System.Windows.Media
 using namespace System.Windows.Media.Imaging
-param([Parameter(Mandatory)][string]$Path, [string]$PreviewFile)
+param([Parameter(Mandatory)][string]$Path, [string]$PreviewFile, [switch]$WorkshopGrid)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationCore
 [void][IO.Directory]::CreateDirectory($Path)
@@ -24,7 +24,6 @@ $shapes = [ordered]@{
     talk     = 'M3 4H21V17H13L6 21V17H3Z M6 9V12H9V9Z M11 9V12H14V9Z M16 9V12H19V9Z'
     stuck    = 'M10.5 3H13.5L22 20H2Z M10.5 8L11 14H13L13.5 8Z M10.5 15.5V18H13.5V15.5Z'
     down     = 'M10 3H14V13L19 8L22 11L12 21L2 11L5 8L10 13Z'
-    dead     = 'M4 10Q4 3 12 3Q20 3 20 10V15L16 17V21H8V17L4 15Z M7 9V13H11V10Z M13 10V13H17V9Z'
     train    = 'M2 9H4V6H8V10H16V6H20V9H22V15H20V18H16V14H8V18H4V15H2Z'
     lock     = 'M4 10H6V8A6 6 0 0 1 18 8V10H20V20H4Z M9 10H15V8A3 3 0 0 0 9 8Z M10.5 13V17H13.5V13Z'
     other    = 'M3 10H7V14H3Z M10 10H14V14H10Z M17 10H21V14H17Z'
@@ -44,10 +43,15 @@ if ($PreviewFile) {
     $strip = [DrawingVisual]::new()
     $sheet = $strip.RenderOpen()
     $column = 0
+    if ($WorkshopGrid) {
+        if ($shapes.Count -ne 20) { throw "Workshop preview requires 20 icons" }
+        $sheet.DrawRectangle((New-IconBrush '#161412'),$null,[Rect]::new(0,0,1080,1080))
+        $sheet.PushTransform([ScaleTransform]::new(4,4))
+    }
 }
 foreach ($key in $shapes.Keys) {
     $ink = switch -Regex ($key) {
-        '^(fight|dead|down)$' { '#FF8170' }
+        '^(fight|down)$' { '#FF8170' }
         '^stuck$' { '#FFAC37' }
         '^(farm|aid)$' { '#98F3AD' }
         '^(move|follow|sleep|research)$' { '#9EDFFF' }
@@ -64,15 +68,24 @@ foreach ($key in $shapes.Keys) {
     $dc.Close()
     Save-Icon $visual $key 48
     if ($PreviewFile) {
-        $sheet.PushTransform([TranslateTransform]::new(54*$column,0))
+        if ($WorkshopGrid) {
+            $x = 9 + 51 * ($column % 5)
+            $y = 30 + 54 * [Math]::Floor($column / 5)
+            $sheet.PushTransform([TranslateTransform]::new($x,$y))
+        } else {
+            $sheet.PushTransform([TranslateTransform]::new(54*$column,0))
+        }
         $sheet.DrawDrawing($visual.Drawing)
         $sheet.Pop()
         $column++
     }
 }
 if ($PreviewFile) {
+    if ($WorkshopGrid) { $sheet.Pop() }
     $sheet.Close()
-    $bitmap = [RenderTargetBitmap]::new((54*$column-6),48,96,96,[PixelFormats]::Pbgra32)
+    $width,$height = (54*$column-6),48
+    if ($WorkshopGrid) { $width,$height = 1080,1080 }
+    $bitmap = [RenderTargetBitmap]::new($width,$height,96,96,[PixelFormats]::Pbgra32)
     $bitmap.Render($strip)
     $encoder = [PngBitmapEncoder]::new()
     $encoder.Frames.Add([BitmapFrame]::Create($bitmap))

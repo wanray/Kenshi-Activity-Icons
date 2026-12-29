@@ -25,6 +25,7 @@ $shapes = [ordered]@{
     stuck    = 'M10.5 3H13.5L22 20H2Z M10.5 8L11 14H13L13.5 8Z M10.5 15.5V18H13.5V15.5Z'
     down     = 'M10 3H14V13L19 8L22 11L12 21L2 11L5 8L10 13Z'
     train    = 'M2 9H4V6H8V10H16V6H20V9H22V15H20V18H16V14H8V18H4V15H2Z'
+    cage     = 'F1 M8 3H11L8 21H5Z M16 3H19L16 21H13Z M3 7H21V10H3Z M3 14H21V17H3Z'
     lock     = 'M4 10H6V8A6 6 0 0 1 18 8V10H20V20H4Z M9 10H15V8A3 3 0 0 0 9 8Z M10.5 13V17H13.5V13Z'
     other    = 'M3 10H7V14H3Z M10 10H14V14H10Z M17 10H21V14H17Z'
 }
@@ -44,14 +45,14 @@ if ($PreviewFile) {
     $sheet = $strip.RenderOpen()
     $column = 0
     if ($WorkshopGrid) {
-        if ($shapes.Count -ne 20) { throw "Workshop preview requires 20 icons" }
+        if ($shapes.Count -ne 21) { throw "Workshop preview requires 21 icons" }
         $sheet.DrawRectangle((New-IconBrush '#161412'),$null,[Rect]::new(0,0,1080,1080))
-        $sheet.PushTransform([ScaleTransform]::new(4,4))
+        $sheet.PushTransform([ScaleTransform]::new(3.3333333333,3.3333333333))
     }
 }
 foreach ($key in $shapes.Keys) {
     $ink = switch -Regex ($key) {
-        '^(fight|down)$' { '#FF8170' }
+        '^(fight|cage|down)$' { '#FF8170' }
         '^stuck$' { '#FFAC37' }
         '^(farm|aid)$' { '#98F3AD' }
         '^(move|follow|sleep|research)$' { '#9EDFFF' }
@@ -69,8 +70,15 @@ foreach ($key in $shapes.Keys) {
     Save-Icon $visual $key 48
     if ($PreviewFile) {
         if ($WorkshopGrid) {
-            $x = 9 + 51 * ($column % 5)
-            $y = 30 + 54 * [Math]::Floor($column / 5)
+            # Three pairs of rows, each with four icons above three.
+            $slot = $column % 7
+            $row = 2 * [Math]::Floor($column / 7)
+            $x = 33 + 70 * $slot
+            if ($slot -ge 4) {
+                $row++
+                $x = 68 + 70 * ($slot - 4)
+            }
+            $y = 6 + 52.8 * $row
             $sheet.PushTransform([TranslateTransform]::new($x,$y))
         } else {
             $sheet.PushTransform([TranslateTransform]::new(54*$column,0))

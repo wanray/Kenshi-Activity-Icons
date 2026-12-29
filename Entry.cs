@@ -52,6 +52,7 @@ public sealed class Entry : IMod
             return new("icons/fight.png", c.Turret != null || activity == "Shooting" ? "Стреляет" : "Атакует");
         if (c.PickingLock || c.WorkingShackles)
             return new("icons/lock.png", c.WorkingShackles ? "Снимает кандалы" : "Взламывает замок");
+        if (c.Imprisoned) return new("icons/cage.png", "В клетке");
         if (task == CharacterTask.Treat)
             return new("icons/aid.png", Detail(w.Splint ? "Накладывает шину" : "Оказывает помощь", w.Patient));
         if (c.Turret != null) return new("icons/guard.png", "За турелью");
@@ -94,7 +95,6 @@ public sealed class Entry : IMod
             case CharacterTask.StealthKo: return new("icons/fight.png", "Пытается оглушить");
         }
         if (c.InCombat) return new("icons/fight.png", "В бою");
-        if (c.Imprisoned) return new("icons/lock.png", "В плену");
         if (!c.Carrying.IsNone) return new("icons/carry.png", "Держит персонажа на плечах");
         switch (activity)
         {

@@ -10,10 +10,20 @@ using Meitou.Simulation.Production;
 
 namespace ActivityIconsMeitou;
 
+public sealed class Options
+{
+    [Setting("Чёрный крест при потере сознания",
+        Hint="Показывать чёрный крест поверх портрета персонажа без сознания. Маленькая стрелка и подсказка остаются видимыми всегда.")]
+    public bool ShowUnconsciousCross { get; set; } = false;
+}
+
 public sealed class Entry : IMod
 {
+    internal static readonly Options Settings = new();
+
     public void Initialize(ModContext context)
     {
+        context.AddSettings(Settings);
         context.AddSystem("work-details", _ => new WorkReader(), SystemAnchor.End);
         context.MeitouUi.AddPortraitOverlay(Draw);
     }
@@ -23,7 +33,7 @@ public sealed class Entry : IMod
         // Use the portrait frame alone (the name lives below it). Keep the
         // badge and its small hover target independent of this visual layer.
         if (member.Body?.Dead == true) return;
-        if (member.Body?.Unconscious == true)
+        if (Settings.ShowUnconsciousCross && member.Body?.Unconscious == true)
             ui.Image("icons/unconscious.png", frame);
 
         // The native cross and unconscious indicator occupy the opposite corner.

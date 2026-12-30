@@ -6,7 +6,7 @@ See what each squad member is doing without switching characters. A small icon a
 
 ![The 21 activity icons, from idle to other actions](preview.png)
 
-[Download Activity Icons Meitou 1.1.3 for Windows x64](https://github.com/wanray/Kenshi-Activity-Icons/releases/download/v1.1.3/ActivityIconsMeitou-1.1.3-Windows-x64.zip) · [Инструкция на русском](#установка)
+[Download Activity Icons Meitou 1.1.5 for Windows x64](https://github.com/wanray/Kenshi-Activity-Icons/releases/download/v1.1.5/ActivityIconsMeitou-1.1.5-Windows-x64.zip) · [Инструкция на русском](#установка)
 
 ## Installation
 
@@ -33,13 +33,13 @@ Upgrading from 1.1.0? Disable the old **ActivityIcons** entry before enabling **
 | Beige padlock | Picking a lock or removing shackles. The padlock replaces the # while picking the cage lock. |
 | Speech bubble, dots | Talking, other activity |
 
-A **black X across the whole portrait** means unconscious. Sleep, knockdown and playing dead do not trigger it. The X disappears when the character wakes up.
+The full-portrait black X is off by default. Enable **Чёрный крест при потере сознания** in the ActivityIconsMeitou settings to show it while a character is unconscious. The small red arrow and tooltip remain visible in either mode.
 
-Tooltips are in Russian. Station names, recipes and targets use game data when available. Details may be incomplete for distant characters. Tested in single-player on Windows with Meitou 0.57.0. The manifest requires Meitou 0.53.0 or later.
+Tooltips are in Russian. Station names, recipes and targets use game data when available. Details may be incomplete for distant characters. Tested in single-player on Windows with Meitou 0.59.2. The manifest requires Meitou 0.53.0 or later.
 
 ## Значки активности
 
-Чёрный X через весь портрет означает, что персонаж без сознания. Крест исчезает, когда персонаж приходит в себя. При обычном сне, падении и притворной смерти он не появляется. Толщина каждой диагонали составляет около 3 % ширины портрета.
+В настройках ActivityIconsMeitou можно включить **«Чёрный крест при потере сознания»**. По умолчанию он выключен. Красная стрелка и подсказка «Без сознания» видны в обоих режимах. При обычном сне, падении и притворной смерти крест не появляется.
 
 Мод для Windows x64 и штатного интерфейса Meitou от 0.53.0, API 11. В левом верхнем углу портрета отображается текущее действие. Наведите мышь на значок, чтобы увидеть подробности на русском языке. Щелчки и перетаскивание работают как обычно. Правый верхний угол остаётся свободным для штатных предупреждений.
 
@@ -70,14 +70,14 @@ Tooltips are in Russian. Station names, recipes and targets use game data when a
 | Бежевый замок | Персонаж взламывает замок или снимает кандалы. Во время взлома собственной клетки замок заменяет решётку |
 | Реплика, многоточие | Разговор, другое действие |
 
-Когда данные доступны, подсказка уточняет название станка и рецепт, цель лечения или охраны, место доставки. Моды с собственными действиями могут передавать свой текст на другом языке. Для удалённых персонажей и в сетевой игре сведения о рабочем месте могут быть неполными. Проверено в одиночной игре на Meitou 0.57.0.
+Когда данные доступны, подсказка уточняет название станка и рецепт, цель лечения или охраны, место доставки. Моды с собственными действиями могут передавать свой текст на другом языке. Для удалённых персонажей и в сетевой игре сведения о рабочем месте могут быть неполными. Проверено в одиночной игре на Meitou 0.59.2.
 
 ## Build from source
 
 On Windows x64, install PowerShell 7 and the .NET 8 SDK. Point the script at the installed Meitou folder containing `MeitouClient.dll`. The client and game files are not included.
 
 ```powershell
-pwsh -File ./Build.ps1 -Client 'C:/path/to/Meitou/versions/0.57.0'
+pwsh -File ./Build.ps1 -Client 'C:/path/to/Meitou/versions/0.59.2'
 ```
 
 The script compiles `Entry.cs` and generates the artwork from `Icons.ps1`. Build output goes to `dist/mods/ActivityIconsMeitou`. Copy the resulting ActivityIconsMeitou directory into your game's mods folder to install it.
